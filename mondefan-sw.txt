@@ -1,0 +1,62 @@
+const template="<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><title>MondeFan · Ayuda</title><body style=\"background:#050816;color:white\"><noscript>Activa JavaScript para jugar. <a style=\"color:white\" href=\"/\">Volver al inicio</a></noscript><script>const mensajes={\"400\":[\"El enlace está incompleto\",\"Abre MondeFan desde el inicio para entrar al juego.\"],\"401\":[\"Hace falta iniciar sesión\",\"Abre el enlace desde una cuenta con acceso.\"],\"403\":[\"Acceso restringido\",\"Comprueba que tienes permiso para abrir este enlace.\"],\"404\":[\"Por aquí no hay partida\",\"Puede que el enlace haya cambiado. Vuelve al inicio para jugar.\"],\"410\":[\"Este enlace ya no está disponible\",\"Entra desde la página principal de MondeFan.\"],\"429\":[\"Vamos un poco rápido\",\"Espera un momento antes de volver a intentarlo.\"],\"500\":[\"La fiesta está en pausa\",\"El servidor tuvo un problema al abrir el juego. Vuelve a intentarlo en un momento.\"],\"502\":[\"No pudimos conectar con el juego\",\"El servidor no recibió una respuesta válida. Inténtalo de nuevo en unos segundos.\"],\"503\":[\"El juego está tomando un descanso\",\"El servicio no está disponible por ahora. Vuelve a intentarlo en unos minutos.\"],\"504\":[\"El servidor tardó demasiado\",\"Espera unos segundos y vuelve a intentar la conexión.\"],\"red\":[\"Sin conexión\",\"Revisa el wifi o los datos móviles y vuelve a intentarlo.\"],\"espera\":[\"La conexión se está demorando\",\"El juego tardó demasiado en responder. Prueba otra vez en unos segundos.\"],\"carga\":[\"Faltó una parte del juego\",\"No pudimos descargar todos los archivos. Revisa tu conexión y recarga la página.\"],\"grafica\":[\"Se pausaron los gráficos\",\"Cierra otras pestañas y vuelve a intentarlo. Si se repite, prueba otro navegador compatible con WebGL.\"],\"memoria\":[\"No pudimos guardar los nombres\",\"Puedes seguir jugando en esta pestaña. Si la cierras, podrías perder los últimos cambios. Revisa el espacio disponible y los permisos del navegador.\"],\"partida\":[\"Se interrumpió la partida\",\"Algo falló al mostrar el juego. Al recargar podrías perder el turno actual.\"],\"otro\":[\"Algo salió mal\",\"Vuelve a intentarlo. Si se repite, comparte los detalles técnicos con quien gestiona el juego.\"]};function elegir(k){return Object.hasOwn(mensajes,k)?k:k===408?'espera':k>=500&&k<600?500:'otro'};function mostrar(k,ref='',demo=false){\n const [titulo,desc]=mensajes[elegir(k)], modal=document.createElement('dialog');\n document.getElementById('mf-error')?.remove();\n modal.id='mf-error';modal.setAttribute('aria-labelledby','mf-title');\n modal.innerHTML=`<style>\n #mf-error{box-sizing:border-box;border:1px solid #47426a;color:#fff;background:radial-gradient(ellipse at 50% -20%,#422672,transparent 66%),#111328;border-radius:28px;width:min(404px,92vw);max-height:90dvh;padding:clamp(19px,5vw,32px);text-align:center;font:16px/1.48 system-ui,sans-serif;margin:auto;box-shadow:0 20px 90px #02031388;color-scheme:dark}\n #mf-error::backdrop{background:radial-gradient(circle at 30% 30%,#22174c,#050816 75%)}\n #mf-error *{box-sizing:border-box}#mf-error header{font-size:12px;letter-spacing:4px;font-weight:850;color:#b5eaff}\n #mf-error svg{display:block;width:120px;margin:18px auto 12px}\n #mf-error h1{font:800 clamp(23px,6vw,29px)/1.12 system-ui;letter-spacing:-.8px;color:white;margin:0;text-wrap:balance}\n #mf-error p{font-size:15px;margin:14px 0 22px;color:#d5d6ed;text-wrap:pretty}\n #mf-error button,#mf-error a,#mf-error select{display:block;width:100%;border:0;border-radius:15px;padding:13px 9px;font:700 16px/1.45 system-ui;cursor:pointer;text-decoration:none}\n #mf-error button{background:linear-gradient(110deg,#91effe,#c3abff 85%);color:#10102c}\n #mf-error a{color:#dbd8ff;margin-top:4px}#mf-error summary{cursor:pointer;font-size:13px;color:#bbc2de;padding:9px}\n #mf-error code{font-size:12px;overflow-wrap:anywhere;color:#e2e8ff;user-select:all}#mf-error select{margin-top:14px;background:#222543;color:white;font-size:14px}\n </style><header>MONDEFAN</header>\n <svg viewBox=\"0 0 140 100\" aria-hidden=\"true\"><g stroke-linecap=\"round\" stroke-width=\"4\" fill=\"none\"><path stroke=\"#fb98ce\" d=\"M13 61l7-4M110 17l5-7M27 22l-6-5\"/><path stroke=\"#76edff\" d=\"M124 46h10m-5-5v10M19 81l6-3\"/><path stroke=\"#ffda80\" d=\"M42 10v10m-5-5h10M113 79l7 6\"/></g><g transform=\"rotate(-10 70 50)\"><rect x=\"33\" y=\"18\" width=\"74\" height=\"74\" rx=\"22\" fill=\"#8060e5\"/><rect x=\"33\" y=\"12\" width=\"74\" height=\"73\" rx=\"22\" fill=\"#cebbff\"/><g fill=\"#281854\"><circle cx=\"53\" cy=\"42\" r=\"5\"/><circle cx=\"87\" cy=\"42\" r=\"5\"/></g><path d=\"M58 64q12-10 24 0\" stroke=\"#281854\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/></g></svg>\n <h1 id=\"mf-title\"></h1><p></p><button type=\"button\"></button><a href=\"/\">Volver al inicio</a><details><summary>Detalles técnicos</summary><code></code></details>`;\n const q=s=>modal.querySelector(s);\n q('h1').textContent=titulo;q('p').textContent=desc;\n q('code').textContent=(/^\\d+$/.test(k)?'HTTP ':'MondeFan · ')+k+(ref?' · Request ID: '+ref:'');\n const aviso=k==='memoria';\n q('button').textContent=aviso?'Seguir jugando':'Reintentar';\n q('button').onclick=()=>demo?mostrar(k,ref,true):aviso?modal.close():location.reload();\n if(aviso)q('a').remove();\n if(demo){\n if(!aviso)q('a').onclick=e=>{e.preventDefault();mostrar('500','',true)};\n const list=document.createElement('select');list.setAttribute('aria-label','Vista previa de errores');\n for(const key of Object.keys(mensajes))list.add(new Option('Demo · '+key+' — '+mensajes[key][0],key));\n list.value=k;list.onchange=()=>mostrar(list.value,'',true);modal.append(list)\n }\n if(!aviso||demo)modal.oncancel=e=>e.preventDefault();\n document.body.append(modal);modal.showModal();\n};mostrar(.../*STATE*/)</script></body></html>";
+function failure(key,id='',status=503){
+ const page=template.replace('/*STATE*/',()=>JSON.stringify([key,id]).replaceAll('<','\\u003c'));
+ return new Response(page,{status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+}
+// La lista y las huellas se generan al compilar. Ningún recurso de una versión
+// incompleta se publica en la caché activa.
+const version='mondefan-pwa-'+release;
+async function valid(cache){
+ for(const [path] of files)if(!await cache.match(path))return false;
+ return true
+}
+async function prepare(){
+ const cache=await caches.open(version);
+ for(const [path,hash] of files){
+  if(await cache.match(path))continue;
+  const r=path==='/index.html'?new Response(homeHTML,{headers:{'Content-Type':'text/html; charset=utf-8'}}):await fetch(path,{cache:'reload',redirect:'error'});
+  if(r.status!==200)throw Error('Descarga incompleta');
+  const data=await r.clone().arrayBuffer();
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),n=>n.toString(16).padStart(2,'0')).join('');
+  if(digest!==hash)throw Error('Archivo diferente de esta versión');
+  await cache.put(path,r)
+ }
+ if(!await valid(cache))throw Error('Faltan archivos');
+}
+self.addEventListener('install',e=>e.waitUntil(prepare()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await self.clients.claim();
+ for(const key of await caches.keys())if(key.startsWith('mondefan-pwa-')&&key!==version)await caches.delete(key);
+})()));
+self.addEventListener('message',e=>{
+ if(e.data!=='MF_CHECK'||!e.ports[0])return;
+ e.waitUntil(caches.open(version).then(valid).then(async ok=>{if(!ok){await prepare();return true}return ok}).then(ok=>e.ports[0].postMessage(ok?release:null)).catch(()=>e.ports[0].postMessage(null)))
+});
+async function serve(request,url){
+ const home=url.pathname==='/'||url.pathname==='/index.html';
+ const key=home?'/index.html':url.pathname;
+ const included=files.some(([name])=>name===key);
+ const page=request.mode==='navigate';
+ if(included)try{
+  const copy=await (await caches.open(version)).match(key);
+  if(copy)return copy;
+ }catch{}
+ const ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),14000);
+ try{
+  const res=await fetch(request,{signal:ctrl.signal});
+  if(!page)return res;
+  const type=res.headers.get('content-type')||'';
+  if(!res.ok||home&&!type.includes('text/html')){
+   let ref=res.headers.get('x-nf-request-id')||'';
+   if(!ref&&type.startsWith('text/plain'))ref=(await res.clone().text()).match(/Request ID:\s*([\w-]{6,100})/i)?.[1]||'';
+   return failure(res.ok?'otro':res.status,ref,res.ok?502:res.status);
+  }
+  return res
+ }catch{return page?failure(ctrl.signal.aborted?'espera':'red'):Response.error()}
+ finally{clearTimeout(id)}
+}
+self.addEventListener('fetch',e=>{
+ const r=e.request,u=new URL(r.url);
+ if(r.method!=='GET'||u.origin!==self.location.origin||r.headers.has('range'))return;
+ if(r.mode==='navigate'||files.some(([p])=>p===u.pathname))e.respondWith(serve(r,u))
+});

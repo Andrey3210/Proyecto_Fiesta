@@ -230,7 +230,11 @@ function App() {
         };
 
   useEffect(() => {
-    window.localStorage.setItem(storageKey, JSON.stringify(participants));
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(participants));
+    } catch {
+      window.dispatchEvent(new CustomEvent('mf-fallo', {detail:'memoria'}));
+    }
   }, [participants]);
 
   useEffect(() => {
@@ -503,7 +507,7 @@ function App() {
             <div className="mt-4 rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-slate-200">
               <p>1. Toca el boton de compartir en Safari.</p>
               <p className="mt-2">2. Elige "Agregar a pantalla de inicio".</p>
-              <p className="mt-2">3. Confirma para abrir el juego como app.</p>
+              <p className="mt-2">3. Abre el icono con internet y espera el aviso «Listo para jugar sin conexión».</p>
             </div>
 
             <div className="mt-6 flex justify-end">
@@ -538,7 +542,7 @@ function App() {
             </div>
 
             <div className="mt-4 rounded-3xl border border-white/10 bg-white/5 p-4 text-sm text-slate-200">
-              <p>Si estás probando la app en modo desarrollo, primero abre una vista instalada o una versión compilada.</p>
+              <p>Después de instalar, abre el juego con internet y espera «Listo para jugar sin conexión» antes de activar el modo avión.</p>
               <p className="mt-2">En Chrome/Edge: busca la opción de instalar en la barra del navegador.</p>
               <p className="mt-2">En iPhone/Safari: usa Compartir y luego “Agregar a pantalla de inicio”.</p>
             </div>
