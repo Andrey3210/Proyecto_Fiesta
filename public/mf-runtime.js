@@ -66,27 +66,39 @@ setTimeout(()=>{if(!document.getElementById('root')?.firstElementChild)show(navi
    sw.postMessage('MF_CHECK',[ch.port2]);
   })
  }
+ const sw=navigator.serviceWorker;
+ let registration,lastAttempt=0,changed=false;
+ const oldController=sw?.controller;
+ function updated(){
+  changed=true;
+  notice('✓ Actualización lista para la próxima apertura',null,5500);
+ }
+ function refresh(){
+  if(!registration||!navigator.onLine||Date.now()-lastAttempt<60000)return;
+  lastAttempt=Date.now();
+  registration.update().catch(()=>{lastAttempt=0});
+ }
  async function init(){
   const token=++seq;
-  if(!('serviceWorker'in navigator)||!window.isSecureContext){notice('Modo sin conexión no disponible en este navegador');return}
+  if(!sw||!window.isSecureContext){notice('Modo sin conexión no disponible en este navegador');return}
   notice('Preparando el juego sin conexión…',null,25000);
   try{
-   const reg=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>navigator.serviceWorker.getRegistration());
+   const reg=registration=await sw.register('/sw.js',{updateViaCache:'none'}).catch(()=>sw.getRegistration());
    if(!reg)throw Error();
-   if(reg.waiting){notice('Actualización lista · Cierra y abre el juego');return}
-   const ready=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,25000))]);
+   if(navigator.onLine&&oldController)refresh();
+   const ready=await Promise.race([sw.ready,new Promise((_,reject)=>setTimeout(reject,25000))]);
    if(!ready.active||!await check(ready.active))throw Error();
-   if(reg.waiting){notice('Actualización lista · Cierra y abre el juego');return}
-   if(token!==seq)return;
+   if(token!==seq||changed)return;
    notice(navigator.onLine?'✓ Listo para jugar sin conexión':'✓ Jugando sin conexión');
-   reg.addEventListener('updatefound',()=>{
-    const w=reg.installing;
-    w?.addEventListener('statechange',()=>{if(w.state==='installed')notice('Actualización lista · Cierra y abre el juego')})
-   })
-  }catch{if(token===seq)notice('Descarga sin completar · Reintentar',init,16000)}
+  }catch{if(token===seq&&!changed)notice('Descarga sin completar · Reintentar',init,16000)}
  }
- window.addEventListener('online',init);
- window.addEventListener('offline',init);
+ sw?.addEventListener('controllerchange',()=>{
+  if(oldController&&sw.controller&&sw.controller!==oldController){++seq;updated()}
+ });
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+ window.addEventListener('online',()=>{lastAttempt=0;init()});
+ window.addEventListener('offline',()=>{if(registration?.active)check(registration.active).then(ok=>{if(ok)notice('✓ Jugando sin conexión')})});
  window.addEventListener('load',init);
  document.querySelectorAll('img').forEach(img=>{if(img.complete&&!img.naturalWidth&&img.src.startsWith('https://api.dicebear.com/'))img.src='/mf-avatar.svg'});
  window.addEventListener('error',e=>{
