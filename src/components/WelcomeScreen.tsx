@@ -37,6 +37,8 @@ function WelcomeScreen({
     const trimmedName = name.trim();
 
     if (!trimmedName) {
+      inputRef.current?.setCustomValidity('Escribe un nombre para agregar a esta persona.');
+      inputRef.current?.reportValidity();
       return;
     }
 
@@ -104,7 +106,7 @@ function WelcomeScreen({
                 Nombre del participante
               </label>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <input
+                <input onInputCapture={e => e.currentTarget.setCustomValidity("")}
                   ref={inputRef}
                   className="w-full rounded-2xl border border-white/10 bg-slate-900/80 px-4 py-3 text-base text-white outline-none transition placeholder:text-slate-400 focus:border-cyan-300/50 focus:ring-4 focus:ring-cyan-300/10 sm:text-lg"
                   onChange={(event) => setName(event.target.value)}
@@ -203,7 +205,7 @@ function WelcomeScreen({
               </LiquidButton>
 
               <p className="mt-3 text-xs text-slate-300 sm:text-sm">
-                Necesitas 2 o mas participantes para empezar a jugar.
+                Agrega al menos dos personas para empezar la partida.
               </p>
             </div>
           </section>
