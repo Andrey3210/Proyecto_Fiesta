@@ -23,10 +23,12 @@ async function prepare(){
  }
  if(!await valid(cache))throw Error('Faltan archivos');
 }
-self.addEventListener('install',e=>e.waitUntil(prepare()));
+self.addEventListener('install',e=>e.waitUntil(prepare().then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim();
- for(const key of await caches.keys())if(key.startsWith('mondefan-pwa-')&&key!==version)await caches.delete(key);
+ // Conservar una versión previa para pestañas que todavía estén jugando.
+ const old=(await caches.keys()).filter(k=>k.startsWith('mondefan-pwa-')&&k!==version);
+ for(const key of old.slice(0,-1))await caches.delete(key);
 })()));
 self.addEventListener('message',e=>{
  if(e.data!=='MF_CHECK'||!e.ports[0])return;
@@ -41,6 +43,11 @@ async function serve(request,url){
   const copy=await (await caches.open(version)).match(key);
   if(copy)return copy;
  }catch{}
+ if(!page&&!included&&url.pathname.startsWith('/assets/')){
+  for(const key of await caches.keys())if(key.startsWith('mondefan-pwa-')&&key!==version){
+   const old=await (await caches.open(key)).match(request);if(old)return old;
+  }
+ }
  const ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),14000);
  try{
   const res=await fetch(request,{signal:ctrl.signal});
@@ -58,5 +65,5 @@ async function serve(request,url){
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||u.origin!==self.location.origin||r.headers.has('range'))return;
- if(r.mode==='navigate'||files.some(([p])=>p===u.pathname))e.respondWith(serve(r,u))
+ if(r.mode==='navigate'||u.pathname.startsWith('/assets/')||files.some(([p])=>p===u.pathname))e.respondWith(serve(r,u))
 });
