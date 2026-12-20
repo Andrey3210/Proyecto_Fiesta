@@ -3,14 +3,14 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
-      console.warn('Service worker registration failed:', error);
-    });
-  });
+class Limite extends React.Component<React.PropsWithChildren, { fallo: boolean }> {
+  state = { fallo: false };
+  static getDerivedStateFromError() { return { fallo: true }; }
+  componentDidCatch(error: Error) {
+    window.dispatchEvent(new CustomEvent('mf-fallo', {detail: /webgl/i.test(error.message) ? 'grafica' : 'partida'}));
+  }
+  render() { return this.state.fallo ? <a href="/">Volver a MondeFan</a> : this.props.children; }
 }
-
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
@@ -19,6 +19,6 @@ if (!rootElement) {
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <App />
+    <Limite><App /></Limite>
   </React.StrictMode>,
 );
