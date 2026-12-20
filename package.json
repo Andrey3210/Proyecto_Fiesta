@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build --configLoader native",
+    "build": "tsc -b && vite build --configLoader native && node mondefan-build.cjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
